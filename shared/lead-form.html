@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Us</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 40px 20px; }
+    .form-wrapper { max-width: 600px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    h2 { margin-bottom: 24px; color: #222; }
+    .row { display: flex; gap: 16px; margin-bottom: 16px; }
+    .field { flex: 1; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .row .field { margin-bottom: 0; }
+    label { font-size: 13px; font-weight: 600; color: #444; }
+    input, select, textarea {
+      padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px;
+      font-size: 14px; width: 100%; transition: border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #4f46e5; }
+    textarea { resize: vertical; min-height: 80px; }
+    .file-upload-label {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border: 1px dashed #bbb; border-radius: 6px;
+      cursor: pointer; font-size: 14px; color: #666;
+      transition: border-color .2s, background .2s;
+    }
+    .file-upload-label:hover { border-color: #4f46e5; background: #f8f7ff; color: #4f46e5; }
+    .file-upload-label input[type="file"] { display: none; }
+    .file-name { font-size: 13px; color: #555; margin-top: 5px; }
+    .file-hint { font-size: 12px; color: #999; margin-top: 4px; }
+    .recaptcha-notice { font-size: 11px; color: #999; margin-top: 12px; text-align: center; }
+    .recaptcha-notice a { color: #999; }
+    button[type="submit"] {
+      width: 100%; padding: 12px; background: #4f46e5; color: #fff;
+      border: none; border-radius: 6px; font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 8px; transition: background .2s;
+    }
+    button[type="submit"]:hover { background: #4338ca; }
+    button[type="submit"]:disabled { background: #aaa; cursor: not-allowed; }
+    .msg { margin-top: 16px; padding: 12px 16px; border-radius: 6px; font-size: 14px; display: none; }
+    .msg.success { background: #d1fae5; color: #065f46; }
+    .msg.error   { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+<div class="form-wrapper">
+  <h2>Get in Touch</h2>
+  <form id="leadForm">
+
+    <div class="row">
+      <div class="field">
+        <label for="firstName">First Name *</label>
+        <input type="text" id="firstName" name="firstName" required placeholder="John"/>
+      </div>
+      <div class="field">
+        <label for="lastName">Last Name *</label>
+        <input type="text" id="lastName" name="lastName" required placeholder="Doe"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email *</label>
+      <input type="email" id="email" name="email" required placeholder="john@example.com"/>
+    </div>
+
+    <div class="field">
+      <label for="companyName">Company Name *</label>
+      <input type="text" id="companyName" name="companyName" required placeholder="Acme Inc."/>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" name="phone" placeholder="1231231234"/>
+      </div>
+      <div class="field">
+        <label for="phoneMobile">Mobile</label>
+        <input type="tel" id="phoneMobile" name="phoneMobile" placeholder="1231231234"/>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="title">Job Title</label>
+        <input type="text" id="title" name="title" placeholder="Manager"/>
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" placeholder="Sales"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="website">Website</label>
+      <input type="url" id="website" name="website" placeholder="https://example.com"/>
+    </div>
+
+    <div class="field">
+      <label for="description">Message</label>
+      <textarea id="description" name="description" placeholder="How can we help you?"></textarea>
+    </div>
+
+    <!-- File upload (optional) — images and PDF only, max 2MB -->
+    <div class="field">
+      <label>Attachment <span style="font-weight:400;color:#999">(optional)</span></label>
+      <label class="file-upload-label">
+        <span>📎 Choose a file…</span>
+        <input type="file" id="attachment" name="attachment" accept="image/jpeg,image/png,image/gif,image/webp,application/pdf"/>
+      </label>
+      <div class="file-name" id="fileName"></div>
+      <div class="file-hint">Images (JPG, PNG, GIF, WEBP) or PDF — max 2MB</div>
+    </div>
+
+    <!-- Honeypot: hidden from real users, bots fill this in -->
+    <input type="text" name="_hp" style="display:none" tabindex="-1" autocomplete="off"/>
+
+    <button type="submit" id="submitBtn">Send Message</button>
+
+    <!--
+      reCAPTCHA v3 badge notice.
+      Required by Google's Terms of Service when the badge is hidden.
+      Do not remove this paragraph.
+      https://developers.google.com/recaptcha/docs/faq#id-like-to-hide-the-recaptcha-badge.-what-is-allowed
+    -->
+    <p class="recaptcha-notice">
+      This site is protected by reCAPTCHA and the Google
+      <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a> and
+      <a href="https://policies.google.com/terms" target="_blank">Terms of Service</a> apply.
+    </p>
+  </form>
+
+  <div id="successMsg" class="msg success">✅ Thank you! We'll be in touch shortly.</div>
+  <div id="errorMsg"   class="msg error">❌ Something went wrong. Please try again.</div>
+</div>
+
+<script>
+  // =========================================================
+  // CONFIGURE: Point to whichever proxy you are running
+  // =========================================================
+  const PROXY_URL = 'https://yourdomain.com/proxy/submit-lead';         // Node.js or Python (behind your web server)
+  // const PROXY_URL = 'https://yourdomain.com/proxy/submit.php';       // PHP
+  // const PROXY_URL = 'https://your-worker.workers.dev/submit-lead';   // Cloudflare
+
+  // =========================================================
+  // RECAPTCHA v3 — required, form will not submit without it
+  // =========================================================
+  // HOW TO SET UP:
+  //   1. Go to https://www.google.com/recaptcha/admin
+  //   2. Click "+" to create a new site
+  //   3. Choose reCAPTCHA v3
+  //   4. Add your domain (e.g. myclientsite.com)
+  //      Also add "localhost" if testing locally
+  //   5. Copy the SITE KEY  → paste below
+  //   6. Copy the SECRET KEY → set it in your proxy:
+  //        Node.js    → RECAPTCHA_SECRET in .env  OR  recaptchaSecret in config.js
+  //        PHP        → RECAPTCHA_SECRET env var  OR  $RECAPTCHA_SECRET in submit.php
+  //        Python     → RECAPTCHA_SECRET in .env
+  //        Cloudflare → wrangler secret put RECAPTCHA_SECRET
+  //
+  // SCORE THRESHOLD (set in proxy, default 0.5):
+  //   reCAPTCHA v3 returns a score from 0.0 (bot) to 1.0 (human).
+  //   Submissions scoring below the threshold are rejected.
+  //   Adjust RECAPTCHA_THRESHOLD in your proxy file if needed.
+  //   Recommended: 0.5  |  Strict: 0.7  |  Lenient: 0.3
+  // =========================================================
+  const RECAPTCHA_SITE_KEY = 'PASTE_YOUR_V3_SITE_KEY_HERE';
+  // =========================================================
+
+  const ALLOWED_TYPES  = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
+  const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+
+  // Validate file on selection
+  document.getElementById('attachment').addEventListener('change', function () {
+    const file   = this.files[0];
+    const nameEl = document.getElementById('fileName');
+    const errEl  = document.getElementById('errorMsg');
+    errEl.style.display = 'none';
+    nameEl.textContent  = '';
+    if (!file) return;
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      errEl.textContent   = '❌ Only JPG, PNG, GIF, WEBP or PDF files are allowed.';
+      errEl.style.display = 'block';
+      this.value = '';
+      return;
+    }
+    if (file.size > MAX_SIZE_BYTES) {
+      errEl.textContent   = '❌ File is too large. Maximum size is 2MB.';
+      errEl.style.display = 'block';
+      this.value = '';
+      return;
+    }
+    nameEl.textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+  });
+
+  // Load reCAPTCHA v3 script — runs invisibly, no checkbox shown to user
+  (function loadRecaptcha() {
+    if (!RECAPTCHA_SITE_KEY || RECAPTCHA_SITE_KEY === 'PASTE_YOUR_V3_SITE_KEY_HERE') {
+      console.warn('[reCAPTCHA] Site key not configured. Form submission is disabled.');
+      return;
+    }
+    const script = document.createElement('script');
+    script.src   = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  })();
+
+  document.getElementById('leadForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    // Honeypot check
+    if (this._hp && this._hp.value) return;
+
+    // Block submission if site key is not configured
+    if (!RECAPTCHA_SITE_KEY || RECAPTCHA_SITE_KEY === 'PASTE_YOUR_V3_SITE_KEY_HERE') {
+      document.getElementById('errorMsg').textContent   = '❌ reCAPTCHA is not configured. Please contact the site administrator.';
+      document.getElementById('errorMsg').style.display = 'block';
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled    = true;
+    btn.textContent = 'Sending…';
+    document.getElementById('successMsg').style.display = 'none';
+    document.getElementById('errorMsg').style.display   = 'none';
+
+    try {
+      // reCAPTCHA v3: execute invisibly and get score token
+      // 'action' name appears in your Google reCAPTCHA dashboard reports
+      const rcToken = await grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'submit_lead' });
+
+      // Build FormData — file rides along automatically
+      const formData = new FormData(this);
+      formData.delete('_hp');
+      formData.set('_recaptchaToken', rcToken); // proxy validates this server-side
+
+      const res = await fetch(PROXY_URL, { method: 'POST', body: formData });
+
+      if (res.ok) {
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('fileName').textContent = '';
+        this.reset();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.message || 'Server error');
+      }
+    } catch (err) {
+      document.getElementById('errorMsg').textContent   = '❌ ' + (err.message || 'Something went wrong. Please try again.');
+      document.getElementById('errorMsg').style.display = 'block';
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Send Message';
+    }
+  });
+</script>
+</body>
+</html>

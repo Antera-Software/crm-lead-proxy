@@ -1,0 +1,21 @@
+# ── Secrets — NEVER commit these ─────────────────────────────
+# Real credentials live here. Only the *.example templates are tracked.
+.env
+.env.*
+!.env.example
+nodejs/config.js
+cloudflare-worker/wrangler.toml
+
+# ── Dependencies ─────────────────────────────────────────────
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# ── OS / editor cruft ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
